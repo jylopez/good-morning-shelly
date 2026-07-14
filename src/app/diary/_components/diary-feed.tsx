@@ -229,14 +229,7 @@ function DiaryPostCard({ post }: { post: DiaryPost }) {
         </div>
       </div>
 
-      {src && (
-        /* eslint-disable-next-line @next/next/no-img-element */
-        <img
-          src={src}
-          alt={post.caption ?? ""}
-          className="bg-gms-panel block w-full object-cover"
-        />
-      )}
+      {src && <DiaryImage src={src} alt={post.caption ?? ""} />}
 
       {/* Action bar: heart + count, comment toggle + count */}
       <div className="flex items-center gap-4 px-4 pt-3">
@@ -344,6 +337,39 @@ function DiaryPostCard({ post }: { post: DiaryPost }) {
         </div>
       )}
     </li>
+  );
+}
+
+function DiaryImage({ src, alt }: { src: string; alt: string }) {
+  const [status, setStatus] = useState<"loading" | "loaded" | "error">(
+    "loading",
+  );
+
+  return (
+    <div className="bg-gms-panel relative w-full">
+      {status !== "loaded" && (
+        <div
+          className="aspect-square w-full animate-pulse bg-gradient-to-br from-gms-panel via-gms-line to-gms-panel"
+          aria-hidden="true"
+        >
+          {status === "error" && (
+            <div className="text-gms-muted flex h-full w-full items-center justify-center text-sm">
+              Couldn&apos;t load image
+            </div>
+          )}
+        </div>
+      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={src}
+        alt={alt}
+        onLoad={() => setStatus("loaded")}
+        onError={() => setStatus("error")}
+        className={`block w-full object-cover transition-opacity duration-500 ${
+          status === "loaded" ? "opacity-100" : "absolute inset-0 opacity-0"
+        }`}
+      />
+    </div>
   );
 }
 
